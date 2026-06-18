@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISO Internal Audit — McEnergy Evolution</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --green:       #3AAA35;
+    --green-dark:  #267A22;
+    --green-light: #EBF7EA;
+    --green-mid:   #C5EBBB;
+    --navy:        #1B3F8B;
+    --navy-dark:   #122B61;
+    --navy-light:  #E8EEFA;
+    --yellow:      #F5C800;
+    --bg:          #F4F6F9;
+    --surface:     #FFFFFF;
+    --surface2:    #EEF1F6;
+    --border:      #DDE2EC;
+    --border-mid:  #C4CBDA;
+    --text:        #1A1F2E;
+    --text-2:      #4D576E;
+    --text-3:      #8A94A8;
+    --pass-bg:     #EBF7EA; --pass-text:#267A22; --pass-bdr:#3AAA35;
+    --minor-bg:    #FFF8E1; --minor-text:#7A5800; --minor-bdr:#D4A017;
+    --major-bg:    #FEF0EF; --major-text:#8C1A18; --major-bdr:#C0392B;
+    --na-bg:       #EEF1F6; --na-text:#8A94A8;   --na-bdr:#C4CBDA;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+  .app-shell { display: grid; grid-template-columns: 230px 1fr; grid-template-rows: 60px 1fr; min-height: 100vh; }
+
+  /* Topbar */
+  .topbar { grid-column: 1/-1; background: var(--navy); display: flex; align-items: center; gap: 14px; padding: 0 24px; border-bottom: 3px solid var(--green); }
+  .topbar-logo img { height: 36px; display: block; }
+  .topbar-div { width: 1px; height: 28px; background: rgba(255,255,255,.2); margin: 0 4px; }
+  .topbar-app-name { font-size: 14px; font-weight: 600; color: #fff; }
+  .topbar-app-sub  { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 1px; }
+  .topbar-spacer { flex: 1; }
+  .topbar-badge { font-size: 11px; font-family: 'IBM Plex Mono', monospace; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 5px; padding: 3px 10px; color: rgba(255,255,255,.8); }
+  .btn-export { background: var(--green); color: #fff; border: none; border-radius: var(--radius); padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .15s; font-family: 'Sarabun', sans-serif; }
+  .btn-export:hover { background: var(--green-dark); }
+
+  /* Sidebar */
+  .sidebar { background: var(--navy-dark); padding: 20px 0; display: flex; flex-direction: column; gap: 2px; }
+  .nav-sec-lbl { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.3); padding: 12px 18px 5px; margin-top: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 18px; cursor: pointer; color: rgba(255,255,255,.6); font-size: 13.5px; border-left: 3px solid transparent; transition: all .12s; }
+  .nav-item:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.9); }
+  .nav-item.active { background: rgba(58,170,53,.15); color: #fff; border-left-color: var(--green); font-weight: 500; }
+  .nav-icon { font-size: 17px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; font-size: 10px; font-weight: 700; background: #C0392B; color: #fff; border-radius: 9999px; padding: 1px 7px; display: none; min-width: 20px; text-align: center; }
+  .nav-badge.show { display: inline-block; }
+
+  /* Main */
+  .main { overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; background: var(--bg); }
+  .page { display: none; flex-direction: column; gap: 16px; }
+  .page.active { display: flex; }
+
+  /* Page heading */
+  .page-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+  .ph-icon { width: 36px; height: 36px; border-radius: var(--radius); background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .ph-title { font-size: 18px; font-weight: 600; }
+  .ph-sub   { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+
+  /* Card */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 1px 4px rgba(27,63,139,.06); }
+  .card-hdr { padding: 13px 18px; border-bottom: 1px solid var(--border); background: var(--surface2); display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--navy); }
+  .card-body { padding: 18px; }
+
+  /* Stats */
+  .stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .stat { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; border-left: 4px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .stat.blue  { border-left-color: var(--navy); }
+  .stat.green { border-left-color: var(--green); }
+  .stat.amber { border-left-color: #D4A017; }
+  .stat.red   { border-left-color: var(--major-bdr); }
+  .stat-label { font-size: 11px; color: var(--text-3); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+  .stat-val { font-size: 28px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; line-height: 1; }
+  .stat-val.blue  { color: var(--navy); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.amber { color: #9A6900; }
+  .stat-val.red   { color: var(--major-text); }
+
+  /* Progress */
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-bottom: 6px; }
+  .progress-bar  { height: 6px; background: var(--surface2); border-radius: 9999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 9999px; transition: width .4s; }
+
+  /* Legend */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1/-1; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; }
+  .field input, .field select, .field textarea { padding: 8px 11px; border: 1px solid var(--border-mid); border-radius: var(--radius); font-size: 13.5px; font-family: 'Sarabun', sans-serif; background: var(--surface); color: var(--text); width: 100%; transition: border-color .15s, box-shadow .15s; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(58,170,53,.14); }
+  .field textarea { min-height: 76px; resize: vertical; }
+
+  /* Tabs (dept) */
+  .dept-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+  .dept-tab { padding: 5px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-mid); background: var(--surface); color: var(--text-2); transition: all .12s; }
+  .dept-tab:hover { background: var(--surface2); }
+  .dept-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* Clause section */
+  .clause-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 1px 4px rgba(27,63,139,.05); }
+  .clause-hdr { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; background: var(--surface2); cursor: pointer; user-select: none; border-left: 4px solid var(--navy); transition: background .12s; }
+  .clause-hdr:hover { background: #E5EBF5; }
+  .clause-left  { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; color: var(--navy); }
+  .clause-ref   { font-size: 10px; font-family: 'IBM Plex Mono', monospace; background: var(--navy-light); color: var(--navy); border-radius: 4px; padding: 2px 7px; font-weight: 600; }
+  .clause-right { display: flex; align-items: center; gap: 10px; }
+  .clause-prog  { font-size: 12px; color: var(--text-3); font-family: 'IBM Plex Mono', monospace; }
+  .chevron { font-size: 13px; color: var(--text-3); transition: transform .2s; }
+  .chevron.open { transform: rotate(180deg); }
+  .clause-body { padding: 0 16px; }
+  .clause-body.hidden { display: none; }
+
+  /* OFI (Observe) button */
+  .rbtn.ofi { background: #EDE8FA; border-color: #7C5CBF; color: #4B2E9E; }
+
+  /* Stat row — 5 columns for OFI */
+  .stat-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+  .stat-val.purple { color: #4B2E9E; }
+  .stat.purple { border-left-color: #7C5CBF; }
+
+  /* NC Definition modal */
+  .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:200; align-items:center; justify-content:center; }
+  .modal-backdrop.show { display:flex; }
+  .modal-box { background:var(--surface); border-radius:var(--radius-lg); padding:24px; max-width:560px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,.18); }
+  .modal-title { font-size:16px; font-weight:700; color:var(--navy); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .def-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px; }
+  .def-card { border-radius:var(--radius); padding:12px 14px; }
+  .def-card.major { background:var(--major-bg); border-left:3px solid var(--major-bdr); }
+  .def-card.minor { background:var(--minor-bg); border-left:3px solid var(--minor-bdr); }
+  .def-card.ofi   { background:#EDE8FA; border-left:3px solid #7C5CBF; }
+  .def-card-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .def-card.major .def-card-title { color:var(--major-text); }
+  .def-card.minor .def-card-title { color:var(--minor-text); }
+  .def-card.ofi   .def-card-title { color:#4B2E9E; }
+  .def-card-body  { font-size:12.5px; line-height:1.6; }
+  .modal-close { background:var(--navy); color:#fff; border:none; border-radius:var(--radius); padding:8px 20px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Sarabun',sans-serif; }
+
+  /* Add question section */
+  .add-q-wrap { background:var(--surface); border:1px dashed var(--border-mid); border-radius:var(--radius-lg); padding:14px 16px; margin-top:8px; }
+  .add-q-title { font-size:12px; font-weight:600; color:var(--navy); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+  .add-q-row { display:flex; gap:8px; align-items:flex-end; }
+  .add-q-input { flex:1; padding:7px 10px; border:1px solid var(--border-mid); border-radius:var(--radius); font-size:13px; font-family:'Sarabun',sans-serif; background:var(--surface); color:var(--text); }
+  .add-q-input:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(58,170,53,.12); }
+  .add-q-ref { width:90px; }
+  .add-q-btn { padding:7px 14px; background:var(--navy); color:#fff; border:none; border-radius:var(--radius); font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; font-family:'Sarabun',sans-serif; }
+  .add-q-btn:hover { background:var(--navy-dark); }
+  .extra-item { background:var(--navy-light); border-left:3px solid var(--navy); border-radius:var(--radius); padding:8px 12px; margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; }
+  .extra-del { background:none; border:none; color:var(--text-3); cursor:pointer; font-size:16px; flex-shrink:0; }
+  .extra-del:hover { color:var(--major-text); }
+
+  /* Report page */
+  .report-section { margin-bottom:18px; }
+  .report-section-title { font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:.07em; border-bottom:2px solid var(--navy-light); padding-bottom:6px; margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+  .report-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .report-table th { background:var(--navy); color:#fff; padding:8px 12px; text-align:left; font-weight:600; font-size:12px; }
+  .report-table td { padding:8px 12px; border-bottom:1px solid var(--border); vertical-align:top; line-height:1.55; }
+  .report-table tr:last-child td { border-bottom:none; }
+  .report-table tr:nth-child(even) td { background:var(--surface2); }
+  .nc-chip { display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; text-transform:uppercase; letter-spacing:.05em; }
+  .nc-chip.major { background:var(--major-bg); color:var(--major-text); }
+  .nc-chip.minor { background:var(--minor-bg); color:var(--minor-text); }
+  .nc-chip.ofi   { background:#EDE8FA; color:#4B2E9E; }
+  .nc-chip.pass  { background:var(--pass-bg); color:var(--pass-text); }
+  .cap-input { width:100%; padding:5px 8px; border:1px solid var(--border-mid); border-radius:5px; font-size:12px; font-family:'Sarabun',sans-serif; background:var(--surface); color:var(--text); }
+  .cap-input:focus { outline:none; border-color:var(--green); }
+  .report-summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .r-stat { background:var(--surface2); border-radius:var(--radius); padding:12px 14px; }
+  .r-stat-label { font-size:11px; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+  .r-stat-val { font-size:22px; font-weight:700; font-family:'IBM Plex Mono',monospace; }
+  .conclusion-box { border-radius:var(--radius); padding:12px 14px; font-size:13.5px; font-weight:600; text-align:center; margin-bottom:14px; }
+  .conclusion-box.pass  { background:var(--pass-bg);  color:var(--pass-text); }
+  .conclusion-box.minor { background:var(--minor-bg); color:var(--minor-text); }
+  .conclusion-box.major { background:var(--major-bg); color:var(--major-text); }
+  /* Audit item */
+  .audit-item { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .audit-item:last-child { border-bottom: none; }
+  .item-text { font-size: 13.5px; line-height: 1.55; }
+  .item-ref  { font-size: 11px; color: var(--text-3); font-family: 'IBM Plex Mono', monospace; margin-top: 2px; }
+  .obs-lbl { display: none; }
+
+  /* Auditee response */
+  .response-block { margin-top: 10px; background: var(--surface2); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+  .response-hdr { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--navy-light); border-bottom: 1px solid var(--border); }
+  .response-hdr-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--navy); }
+  .response-textarea { width: 100%; padding: 8px 10px; border: none; background: var(--surface); color: var(--text); font-size: 13px; font-family: 'Sarabun', sans-serif; resize: vertical; min-height: 52px; outline: none; display: block; }
+  .response-textarea:focus { background: #FAFBFF; }
+  .response-textarea::placeholder { color: var(--text-3); font-style: italic; }
+
+  /* Evidence / NC notes */
+  .evidence-block { margin-top: 6px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border-mid); overflow: hidden; }
+  .evidence-hdr { display: flex; align-items: center; gap: 6px; padding: 5px 10px; }
+  .evidence-hdr-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+  .evidence-hdr-label.minor { color: var(--minor-text); }
+  .evidence-hdr-label.major { color: var(--major-text); }
+  .evidence-textarea { width: 100%; padding: 8px 10px; border: none; background: transparent; color: var(--text); font-size: 13px; font-family: 'Sarabun', sans-serif; resize: vertical; min-height: 52px; outline: none; display: block; }
+  .evidence-textarea::placeholder { color: var(--text-3); font-style: italic; }
+
+  /* Rating */
+  .rating-group { display: flex; gap: 4px; flex-shrink: 0; margin-top: 2px; }
+  .rbtn { width: 38px; height: 30px; border: 1px solid var(--border-mid); border-radius: var(--radius); font-size: 11px; font-weight: 700; cursor: pointer; background: var(--surface); color: var(--text-2); font-family: 'IBM Plex Mono', monospace; transition: all .1s; }
+  .rbtn:hover { background: var(--surface2); }
+  .rbtn.pass  { background: var(--pass-bg);  border-color: var(--pass-bdr);  color: var(--pass-text); }
+  .rbtn.minor { background: var(--minor-bg); border-color: var(--minor-bdr); color: var(--minor-text); }
+  .rbtn.major { background: var(--major-bg); border-color: var(--major-bdr); color: var(--major-text); }
+  .rbtn.na    { background: var(--na-bg);    border-color: var(--na-bdr);    color: var(--na-text); }
+
+  /* Score */
+  .score-layout { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; }
+  .score-circle { width: 120px; height: 120px; border-radius: 50%; border: 5px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; transition: border-color .3s; }
+  .score-num { font-size: 38px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; line-height: 1; }
+  .score-of  { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .mini-bar { margin-bottom: 10px; }
+  .mini-bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 3px; }
+  .mini-bar-track { height: 6px; background: var(--surface2); border-radius: 9999px; overflow: hidden; }
+  .mini-bar-fill  { height: 100%; border-radius: 9999px; }
+
+  /* Finding */
+  .finding-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
+  .finding-card.major-nc { border-left: 4px solid var(--major-bdr); }
+  .finding-card.minor-nc { border-left: 4px solid var(--minor-bdr); }
+  .finding-hdr  { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .finding-type { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; letter-spacing: .05em; font-family: 'IBM Plex Mono', monospace; }
+  .finding-type.major { background: var(--major-bg); color: var(--major-text); }
+  .finding-type.minor { background: var(--minor-bg); color: var(--minor-text); }
+  .finding-clause { font-size: 11px; color: var(--text-3); font-family: 'IBM Plex Mono', monospace; }
+  .finding-text { font-size: 13px; line-height: 1.5; }
+  .finding-obs  { font-size: 12px; color: var(--text-2); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+  /* History */
+  .history-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .history-row:last-child { border-bottom: none; }
+  .history-no   { font-size: 13px; font-weight: 600; }
+  .history-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .history-score{ font-size: 22px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; text-align: right; }
+  .history-chips{ font-size: 10px; color: var(--text-3); text-align: right; margin-top: 2px; }
+
+  /* Buttons */
+  .btn { padding: 8px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-mid); background: var(--surface); color: var(--text); font-family: 'Sarabun', sans-serif; display: inline-flex; align-items: center; gap: 6px; transition: all .12s; }
+  .btn:hover { background: var(--surface2); }
+  .btn.primary   { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+  .btn.primary:hover { background: var(--green-dark); }
+  .btn.secondary { background: var(--navy-light); color: var(--navy); border-color: var(--navy-light); }
+  .btn.secondary:hover { background: #D8E1F5; }
+  .btn.danger    { background: var(--major-bg); color: var(--major-text); border-color: var(--major-bdr); }
+  .action-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+  /* Audit plan info box */
+  .plan-info { background: var(--navy-light); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--navy-dark); border-left: 3px solid var(--navy); }
+  .plan-info b { color: var(--navy); }
+  .plan-items { list-style: none; margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .plan-items li::before { content: "›"; margin-right: 6px; color: var(--green); font-weight: 700; }
+
+  /* Dept info header */
+  .dept-info-hdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--green-light); border-radius: var(--radius); margin-bottom: 12px; border-left: 3px solid var(--green); font-size: 13px; }
+  .dept-info-hdr .dept-name { font-weight: 600; color: var(--green-dark); font-size: 14px; }
+  .dept-info-hdr .dept-schedule { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+  /* Pill */
+  .pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 9999px; }
+  .pill.navy { background: var(--navy-light); color: var(--navy); }
+
+  .hidden { display: none; }
+
+  @media print {
+    .sidebar, .topbar { display: none; }
+    .app-shell { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .main { padding: 0; }
+    .btn-export, .action-row, .dept-tabs { display: none; }
+    body { background: #fff; }
+  }
+  @media (max-width: 768px) {
+    .app-shell { grid-template-columns: 1fr; grid-template-rows: 60px auto 1fr; }
+    .sidebar { flex-direction: row; flex-wrap: wrap; padding: 6px; grid-row: 2; }
+    .nav-sec-lbl { display: none; }
+    .nav-item { flex-direction: column; gap: 2px; font-size: 10px; padding: 6px 12px; border-left: none; border-bottom: 3px solid transparent; }
+    .nav-item.active { border-left-color: transparent; border-bottom-color: var(--green); }
+    .stat-row { grid-template-columns: repeat(2,1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .score-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── Document Links ── */
+  .doc-link-section { margin-top: 14px; }
+  .doc-link-title { font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .doc-link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .doc-link-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); }
+  .doc-link-item:hover { border-color: var(--blue, var(--navy)); background: var(--navy-light); }
+  .doc-link-icon { font-size: 18px; flex-shrink: 0; }
+  .doc-link-label { font-size: 12.5px; font-weight: 500; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doc-link-label small { display: block; font-size: 10px; color: var(--text-3); font-weight: 400; }
+  .doc-link-input-row { display: flex; gap: 6px; align-items: center; }
+  .doc-link-input { flex: 1; padding: 6px 10px; border: 1px solid var(--border-mid); border-radius: var(--radius); font-size: 12px; font-family: 'Sarabun', sans-serif; background: var(--surface); color: var(--text); }
+  .doc-link-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 2px rgba(58,170,53,.12); }
+  .doc-link-add-btn { padding: 6px 12px; background: var(--green); color: #fff; border: none; border-radius: var(--radius); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: 'Sarabun', sans-serif; }
+  .doc-link-add-btn:hover { background: var(--green-dark); }
+  .doc-link-open { padding: 4px 10px; background: var(--navy-light); color: var(--navy); border: 1px solid var(--navy-light); border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none; font-family: 'Sarabun', sans-serif; flex-shrink: 0; }
+  .doc-link-open:hover { background: #D0DAEA; }
+  .doc-link-del { padding: 4px 8px; background: var(--major-bg); color: var(--major-text); border: none; border-radius: 5px; font-size: 13px; cursor: pointer; flex-shrink: 0; }
+  .doc-link-del:hover { background: #f5c6c6; }
+  .no-docs { font-size: 12px; color: var(--text-3); padding: 8px 0; }
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="topbar-logo"><img src="data:image/png;base64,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" alt="McEnergy Evolution" style="height:36px;display:block;"></div>
+    <div class="topbar-div"></div>
+    <div>
+      <div class="topbar-app-name">ISO Internal Audit System</div>
+      <div class="topbar-app-sub">Monthly Audit Management</div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <span class="topbar-badge" id="current-badge">ยังไม่ได้โหลด Audit</span>
+    <button class="btn-export" onclick="window.print()">⬇ Export Report</button>
+  </header>
+
+  <nav class="sidebar">
+    <span class="nav-sec-lbl">Audit</span>
+    <div class="nav-item active" onclick="showPage('info',this)"><span class="nav-icon">📋</span> Audit Info</div>
+    <div class="nav-item" onclick="showPage('checklist',this)"><span class="nav-icon">✅</span> Checklist</div>
+    <span class="nav-sec-lbl">Review</span>
+    <div class="nav-item" onclick="showPage('findings',this)"><span class="nav-icon">⚠️</span> Findings <span class="nav-badge" id="findings-badge">0</span></div>
+    <span class="nav-sec-lbl">Records</span>
+    <div class="nav-item" onclick="showPage('history',this)"><span class="nav-icon">🗂</span> History</div>
+    <div class="nav-item" onclick="showPage('report',this)"><span class="nav-icon">📄</span> รายงานสรุป</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- INFO -->
+    <div id="page-info" class="page active">
+      <div class="page-heading">
+        <div class="ph-icon">📋</div>
+        <div><div class="ph-title">Audit Information</div><div class="ph-sub">กรอกข้อมูลก่อนเริ่มตรวจ</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🏢 Audit Setup</div>
+          <span class="pill navy">McEnergy Evolution Co., Ltd.</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field"><label>เลขที่ Audit</label><input type="text" id="f-no" value="IA-2569-01" placeholder="เช่น IA-2569-01"></div>
+            <div class="field"><label>เดือน / ปี</label><input type="month" id="f-month" value="2026-06"></div>
+            <div class="field"><label>แผนก / พื้นที่</label>
+              <select id="f-dept">
+                <option>จัดซื้อ</option>
+                <option>ขาย</option>
+                <option>บุคคล</option>
+                <option>วิศวกรรม</option>
+                <option>บริหาร / Documents Control</option>
+              </select>
+            </div>
+            <div class="field"><label>มาตรฐาน ISO</label>
+              <select id="f-standard">
+                <option>ISO 9001:2015 — Quality Management</option>
+                <option>ISO 14001:2015 — Environmental Management</option>
+                <option>ISO 45001:2018 — Occupational Health &amp; Safety</option>
+                <option>ISO 27001:2022 — Information Security</option>
+              </select>
+            </div>
+            <div class="field"><label>ผู้ตรวจสอบ (Auditor)</label><input type="text" id="f-auditor" placeholder="ชื่อ-นามสกุล"></div>
+            <div class="field"><label>วันที่ตรวจ</label><input type="date" id="f-date" value="2026-06-23"></div>
+            <div class="field full"><label>ขอบเขต &amp; วัตถุประสงค์</label>
+              <textarea id="f-scope">เพื่อประเมินประสิทธิผลของการดำเนินงานของแต่ละแผนก และตรวจสอบความสอดคล้องตามข้อกำหนด ISO 9001:2015</textarea>
+            </div>
+          </div>
+
+          <!-- Document Links Section -->
+          <div class="doc-link-section">
+            <div class="doc-link-title">📎 เอกสารอ้างอิง / Document Links</div>
+            <div style="display:flex;gap:6px;margin-bottom:10px">
+              <input class="doc-link-input" id="new-doc-label" placeholder="ชื่อเอกสาร (เช่น Audit Procedure)" style="flex:2">
+              <input class="doc-link-input" id="new-doc-url" placeholder="URL หรือ path (เช่น https://... หรือ \\server\folder\file.pdf)" style="flex:3">
+              <button class="doc-link-add-btn" onclick="addDocLink()">+ เพิ่ม</button>
+            </div>
+            <div id="doc-links-list"><p class="no-docs">ยังไม่มีเอกสารอ้างอิง — กด "+ เพิ่ม" เพื่อใส่ link</p></div>
+          </div>
+
+          <!-- Audit Plan Summary -->
+          <div style="margin-top:18px">
+            <div style="font-size:12px;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">📅 Audit Plan ประจำปี 2569 ครั้งที่ 1</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="plan-info">
+                <b>🛒 จัดซื้อ</b> — 23 มิ.ย. 2569 (10:00–16:00)<br>
+                <ul class="plan-items">
+                  <li>ติดตามการแก้ไขจากการตรวจครั้งที่ผ่านมา</li>
+                  <li>ตรวจขั้นตอนการจัดทำใบสั่งซื้อ</li>
+                  <li>ตรวจขั้นตอนการคัดเลือก/ประเมินผู้ขาย</li>
+                  <li>ตรวจขั้นตอนการรับสินค้า</li>
+                </ul>
+              </div>
+              <div class="plan-info">
+                <b>💼 ขาย</b> — 29 มิ.ย. 2569 (13:00–16:00)<br>
+                <ul class="plan-items">
+                  <li>ติดตามการแก้ไขจากการตรวจครั้งที่ผ่านมา</li>
+                  <li>ตรวจขั้นตอนการเสนอราคาให้ลูกค้า</li>
+                  <li>ตรวจใบสั่งซื้อ/สัญญาระหว่างลูกค้ากับบริษัท</li>
+                  <li>ตรวจการวัดความพึงพอใจของลูกค้า</li>
+                </ul>
+              </div>
+              <div class="plan-info">
+                <b>👥 บุคคล</b> — 26 มิ.ย. 2569 (10:00–16:00)<br>
+                <ul class="plan-items">
+                  <li>ติดตามการแก้ไขจากการตรวจครั้งที่ผ่านมา</li>
+                  <li>ตรวจการสรรหาและคัดเลือกพนักงาน</li>
+                  <li>ตรวจการฝึกอบรมพนักงาน</li>
+                </ul>
+              </div>
+              <div class="plan-info">
+                <b>⚙️ วิศวกรรม</b> — 25, 29 มิ.ย. 2569 (13:00–16:00)<br>
+                <ul class="plan-items">
+                  <li>ตรวจขั้นตอนการเขียน SOW (ทีม Service)</li>
+                  <li>ตรวจ Service Report / Monthly Report</li>
+                  <li>ตรวจแผนงานและต้นทุน (ทีม Project)</li>
+                  <li>ตรวจทะเบียนเครื่องมือและการสอบเทียบ</li>
+                </ul>
+              </div>
+              <div class="plan-info" style="grid-column:1/-1">
+                <b>🏛️ บริหาร / Documents Control</b> — 25 มิ.ย. 2569 (10:00–12:00)<br>
+                <ul class="plan-items">
+                  <li>ติดตามการแก้ไขจากการตรวจครั้งที่ผ่านมา</li>
+                  <li>ขอดูการทำ KPI ขององค์กร</li>
+                  <li>ขอทราบนโยบายการจัดการความเสี่ยงขององค์กร</li>
+                  <li>ขอดูการจัดทำ Organization, JD</li>
+                  <li>ตรวจวิธีการจัดการ/ควบคุม/จัดเก็บเอกสาร</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn primary" onclick="startChecklist()">เริ่ม Checklist →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div id="page-checklist" class="page">
+      <div class="page-heading">
+        <div class="ph-icon">✅</div>
+        <div><div class="ph-title">Audit Checklist</div><div class="ph-sub">ให้คะแนนแต่ละรายการ: C = ผ่าน · Mi = Minor NC · Mj = Major NC · OFI = Observe · N/A</div></div>
+        <div style="margin-left:auto"><button class="btn secondary" style="font-size:12px;padding:5px 12px" onclick="document.getElementById('nc-modal').classList.add('show')">📖 นิยาม NC / OFI</button></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat blue"><div class="stat-label">รายการทั้งหมด</div><div class="stat-val blue" id="st-total">0</div></div>
+        <div class="stat green"><div class="stat-label">ผ่าน (C)</div><div class="stat-val green" id="st-pass">0</div></div>
+        <div class="stat amber"><div class="stat-label">Minor NC</div><div class="stat-val amber" id="st-minor">0</div></div>
+        <div class="stat red"><div class="stat-label">Major NC</div><div class="stat-val red" id="st-major">0</div></div>
+        <div class="stat purple"><div class="stat-label">OFI / Observe</div><div class="stat-val purple" id="st-ofi">0</div></div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:14px 18px">
+          <div class="progress-meta"><span>ความคืบหน้า</span><span id="pct-label" style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--green)">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="main-prog" style="width:0%"></div></div>
+          <div class="legend" style="margin-top:12px">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>C = ผ่าน</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#D4A017"></div>Mi = Minor NC</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--major-bdr)"></div>Mj = Major NC</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#7C5CBF"></div>OFI = Observe (ติดตาม)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--text-3)"></div>N/A = ไม่เกี่ยวข้อง</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dept filter tabs -->
+      <div class="dept-tabs" id="dept-tabs"></div>
+      <div id="clause-container" style="display:flex;flex-direction:column;gap:8px"></div>
+      <!-- Add extra question -->
+      <div class="add-q-wrap">
+        <div class="add-q-title">➕ เพิ่มคำถามนอกแผน (Ad-hoc question)</div>
+        <div class="add-q-row">
+          <input class="add-q-input" id="aq-text" placeholder="พิมพ์คำถามหรือหัวข้อที่ต้องการถามเพิ่มเติม…">
+          <input class="add-q-input add-q-ref" id="aq-ref" placeholder="อ้างอิง (เช่น § 8.5)">
+          <button class="add-q-btn" onclick="addExtraQuestion()">+ เพิ่ม</button>
+        </div>
+        <div id="extra-questions-list"></div>
+      </div>
+    </div>
+
+    <!-- FINDINGS -->
+    <div id="page-findings" class="page">
+      <div class="page-heading">
+        <div class="ph-icon">⚠️</div>
+        <div><div class="ph-title">Findings & Score</div><div class="ph-sub">สรุปผลการตรวจและ nonconformity ที่พบ</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">📊 คะแนน Audit</div></div>
+        <div class="card-body">
+          <div class="score-layout">
+            <div><div class="score-circle" id="score-circle"><div class="score-num" id="score-num" style="color:var(--navy)">—</div><div class="score-of">/ 100</div></div></div>
+            <div id="score-detail"><p style="color:var(--text-3);font-size:13px">กรอก Checklist ให้ครบเพื่อดูคะแนน</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🔍 Nonconformities</div>
+          <span id="findings-count-badge" class="pill" style="display:none"></span>
+        </div>
+        <div class="card-body" id="findings-body"><p style="color:var(--text-3);font-size:13px">ยังไม่พบ nonconformity</p></div>
+      </div>
+      <div class="action-row">
+        <button class="btn secondary">📝 CAP Template</button>
+        <button class="btn primary" onclick="saveAudit()">💾 บันทึก Audit</button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="page-history" class="page">
+      <div class="page-heading">
+        <div class="ph-icon">🗂</div>
+        <div><div class="ph-title">ประวัติการ Audit</div><div class="ph-sub">บันทึก Audit รายเดือนที่ผ่านมา</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🗂 Previous Audits</div>
+          <button class="btn danger" onclick="clearHistory()" style="font-size:12px;padding:4px 12px">ลบทั้งหมด</button>
+        </div>
+        <div class="card-body" id="history-body"><p style="color:var(--text-3);font-size:13px">ยังไม่มีบันทึก</p></div>
+      </div>
+    </div>
+
+    <!-- REPORT PAGE -->
+    <div id="page-report" class="page">
+      <div class="page-heading">
+        <div class="ph-icon">📄</div>
+        <div><div class="ph-title">รายงานสรุปผล Audit</div><div class="ph-sub">สรุปผลการตรวจ พร้อมข้อเสนอแนะและแผนแก้ไข</div></div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <button class="btn secondary" style="font-size:12px;padding:5px 12px" onclick="window.print()">⬇ Print / PDF</button>
+        </div>
+      </div>
+
+      <!-- Audit info -->
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">📋 ข้อมูลการตรวจ</div></div>
+        <div class="card-body" style="font-size:13.5px;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;line-height:1.8">
+          <div><span style="color:var(--text-3)">เลขที่ Audit:</span> <b id="ri-no">—</b></div>
+          <div><span style="color:var(--text-3)">วันที่ตรวจ:</span> <b id="ri-date">—</b></div>
+          <div><span style="color:var(--text-3)">มาตรฐาน:</span> <b id="ri-std">—</b></div>
+          <div><span style="color:var(--text-3)">ผู้ตรวจสอบ:</span> <b id="ri-auditor">—</b></div>
+          <div style="grid-column:1/-1"><span style="color:var(--text-3)">ขอบเขต:</span> <span id="ri-scope">—</span></div>
+        </div>
+      </div>
+
+      <!-- Dept selector tabs -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🏢 เลือกแผนก</div>
+          <span style="font-size:12px;color:var(--text-3)">คลิกเพื่อดูรายงานแต่ละแผนก หรือเลือก "ทั้งหมด"</span>
+        </div>
+        <div class="card-body" style="padding:12px 18px">
+          <div id="report-dept-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+
+      <!-- Overall summary (shown when "all" selected) -->
+      <div id="rpt-overall-section">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">📊 ผลการตรวจโดยรวม (ทุกแผนก)</div></div>
+          <div class="card-body">
+            <div id="report-conclusion" class="conclusion-box pass">ยังไม่มีข้อมูล — กรอก Checklist ก่อน</div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px">
+              <div class="r-stat"><div class="r-stat-label">ผ่าน (C)</div><div class="r-stat-val" id="rp-pass" style="color:var(--green)">0</div></div>
+              <div class="r-stat"><div class="r-stat-label">Minor NC</div><div class="r-stat-val" id="rp-minor" style="color:#9A6900">0</div></div>
+              <div class="r-stat"><div class="r-stat-label">Major NC</div><div class="r-stat-val" id="rp-major" style="color:var(--major-text)">0</div></div>
+              <div class="r-stat"><div class="r-stat-label">OFI</div><div class="r-stat-val" id="rp-ofi" style="color:#4B2E9E">0</div></div>
+              <div class="r-stat" style="background:var(--navy)"><div class="r-stat-label" style="color:rgba(255,255,255,.6)">คะแนนรวม</div><div class="r-stat-val" id="rp-score" style="color:#fff">—</div></div>
+            </div>
+            <!-- Mini scorecards per dept -->
+            <div id="rpt-dept-scorecards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-dept detail body -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title" id="rpt-detail-title">🏢 ผลการตรวจแยกรายแผนก</div>
+        </div>
+        <div class="card-body" id="report-full-table" style="padding:0 18px 18px">
+          <p style="padding-top:16px;color:var(--text-3);font-size:13px">กรอก Checklist ให้ครบแล้วกลับมาดูรายงาน</p>
+        </div>
+      </div>
+
+      <!-- CAP -->
+      <div class="card">
+        <div class="card-hdr"><div class="card-title" id="rpt-cap-title">✏️ แผนการแก้ไข (CAP) แยกรายแผนก</div></div>
+        <div class="card-body" id="report-cap-table"><p style="color:var(--text-3);font-size:13px">ไม่มี NC หรือ OFI ที่ต้องแก้ไข</p></div>
+      </div>
+
+      <!-- Auditor note -->
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">💬 ความเห็นและข้อสรุปของผู้ตรวจ</div></div>
+        <div class="card-body">
+          <textarea id="report-conclusion-text" style="width:100%;min-height:90px;padding:9px 12px;border:1px solid var(--border-mid);border-radius:var(--radius);font-size:13.5px;font-family:'Sarabun',sans-serif;resize:vertical;background:var(--surface);color:var(--text)" placeholder="ระบุข้อสังเกต ภาพรวม และคำแนะนำเพิ่มเติมของผู้ตรวจ…"></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+            <button class="btn primary" onclick="saveAudit()">💾 บันทึก Audit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- NC Definition Modal -->
+<div class="modal-backdrop" id="nc-modal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box">
+    <div class="modal-title">📖 นิยาม NC และ OFI — ISO 9001:2015</div>
+    <div class="def-row">
+      <div class="def-card major">
+        <div class="def-card-title">Major NC 🔴</div>
+        <div class="def-card-body">ความไม่สอดคล้องที่<b>ส่งผลกระทบอย่างมีนัยสำคัญ</b>ต่อระบบ QMS หรือผลิตภัณฑ์/บริการ<br><br>เช่น ไม่มีขั้นตอนงาน (Procedure) เลย, ไม่ปฏิบัติตามข้อกำหนดหลักของมาตรฐาน, NC ซ้ำจากครั้งก่อนที่ยังไม่แก้ไข<br><br><b>ต้องแก้ไขก่อน recertification</b></div>
+      </div>
+      <div class="def-card minor">
+        <div class="def-card-title">Minor NC 🟡</div>
+        <div class="def-card-body">ความไม่สอดคล้องที่<b>ไม่ส่งผลกระทบเชิงระบบ</b> แต่พบข้อบกพร่องเฉพาะจุด<br><br>เช่น เอกสารมีครบแต่ไม่ได้อัปเดต, บันทึกขาดลายเซ็นอนุมัติ, ขั้นตอนมีแต่ปฏิบัติไม่ครบ<br><br><b>ต้องแก้ไขภายในระยะเวลาที่กำหนด</b></div>
+      </div>
+      <div class="def-card ofi">
+        <div class="def-card-title">OFI / Observe 🟣</div>
+        <div class="def-card-body">ข้อสังเกตหรือโอกาสในการปรับปรุง ยัง<b>ไม่ถึงขั้น NC</b> แต่ควรติดตามในครั้งถัดไป<br><br>เช่น กระบวนการทำได้ดีแต่ยังไม่มีการวัดผล, แนวโน้มที่อาจกลายเป็น NC ในอนาคต<br><br><b>บันทึกไว้ติดตามรอบหน้า</b></div>
+      </div>
+    </div>
+    <div style="background:var(--surface2);border-radius:var(--radius);padding:10px 14px;font-size:12.5px;color:var(--text-2);margin-bottom:16px">
+      <b>แนวทางตัดสิน:</b> ถามว่า "หากปล่อยไว้จะมีผลต่อลูกค้าหรือระบบไหม?" — ถ้าใช่ → Major NC | ถ้าน้อย → Minor NC | ถ้าแค่ควรปรับปรุง → OFI
+    </div>
+    <button class="modal-close" onclick="document.getElementById('nc-modal').classList.remove('show')">ปิด</button>
+  </div>
+</div>
+
+<script>
+
+
+// ── AUDIT DATA from Audit_Plan_1.xlsx ──
+const DEPTS = [
+  {
+    id: 'purchase', label: '🛒 จัดซื้อ',
+    schedule: '23 มิ.ย. 2569 | 10:00–16:00',
+    auditor: 'ศรินยา / กมลพรรณ',
+    auditee: 'นางสาวชลธิชา สมกำพี้',
+    clauses: [
+      { id:'pur-c4', title:'Context & ขอบเขต QMS', ref:'§ 4.1–4.4', items:[
+        {id:'pur-4.1', text:'กำหนดประเด็นภายใน/ภายนอกที่เกี่ยวข้องกับแผนกจัดซื้อ', ref:'§ 4.1'},
+        {id:'pur-4.4', text:'กระบวนการจัดซื้อมีการกำหนด เกณฑ์ และวิธีการควบคุมอย่างชัดเจน', ref:'§ 4.4'},
+      ]},
+      { id:'pur-c7', title:'การสนับสนุน (Support)', ref:'§ 7.5', items:[
+        {id:'pur-7.5', text:'เอกสารที่เกี่ยวข้อง (ใบสั่งซื้อ, ทะเบียนผู้ขาย) ถูกควบคุมและจัดเก็บถูกต้อง', ref:'§ 7.5'},
+      ]},
+      { id:'pur-c8', title:'การดำเนินงาน (Operation)', ref:'§ 8.4', items:[
+        {id:'pur-prev', text:'ติดตามการแก้ไขจากการตรวจสอบครั้งที่ผ่านมา', ref:'Follow-up'},
+        {id:'pur-8.4a', text:'ขั้นตอนการจัดทำใบสั่งซื้อ (PO) มีการปฏิบัติตามและบันทึกครบถ้วน', ref:'§ 8.4'},
+        {id:'pur-8.4b', text:'มีเกณฑ์และหลักฐานการคัดเลือกผู้ขาย (Supplier Selection)', ref:'§ 8.4'},
+        {id:'pur-8.4c', text:'มีการประเมินผู้ขายอย่างสม่ำเสมอและมีบันทึกผล (Supplier Evaluation)', ref:'§ 8.4'},
+        {id:'pur-8.4d', text:'ขั้นตอนการรับสินค้ามีการตรวจสอบและบันทึกก่อนนำเข้าคลัง', ref:'§ 8.4'},
+      ]},
+    ]
+  },
+  {
+    id: 'sales', label: '💼 ขาย',
+    schedule: '29 มิ.ย. 2569 | 13:00–16:00',
+    auditor: 'ศรินยา / ปกรณ์',
+    auditee: 'นางสาวนิศารัตน์ สารศิลป์',
+    clauses: [
+      { id:'sal-c4', title:'Context & ความต้องการลูกค้า', ref:'§ 4.2', items:[
+        {id:'sal-4.2', text:'ระบุผู้มีส่วนได้ส่วนเสียและความต้องการของลูกค้าที่เกี่ยวข้องกับแผนกขาย', ref:'§ 4.2'},
+      ]},
+      { id:'sal-c8', title:'การดำเนินงาน (Operation)', ref:'§ 8.2', items:[
+        {id:'sal-prev', text:'ติดตามการแก้ไขจากการตรวจสอบครั้งที่ผ่านมา', ref:'Follow-up'},
+        {id:'sal-8.2a', text:'ขั้นตอนการเสนอราคาให้ลูกค้ามีการปฏิบัติตามระเบียบและบันทึกครบ', ref:'§ 8.2'},
+        {id:'sal-8.2b', text:'มีการตรวจสอบใบสั่งซื้อ (PO) หรือสัญญาระหว่างลูกค้ากับบริษัท', ref:'§ 8.2'},
+        {id:'sal-8.2c', text:'มีการวัดความพึงพอใจของลูกค้าและนำผลไปใช้ปรับปรุง', ref:'§ 8.2'},
+      ]},
+      { id:'sal-c9', title:'การประเมินผล (Performance)', ref:'§ 9.1', items:[
+        {id:'sal-9.1', text:'มีการติดตาม KPI ของแผนกขายและรายงานผลเป็นประจำ', ref:'§ 9.1'},
+      ]},
+    ]
+  },
+  {
+    id: 'hr', label: '👥 บุคคล',
+    schedule: '26 มิ.ย. 2569 | 10:00–16:00',
+    auditor: 'กมลพรรณ / ปกรณ์',
+    auditee: 'นางสาวภัสนิชา สิงหทัต',
+    clauses: [
+      { id:'hr-c7', title:'ความสามารถและทรัพยากรบุคคล', ref:'§ 7.1–7.3', items:[
+        {id:'hr-prev', text:'ติดตามการแก้ไขจากการตรวจสอบครั้งที่ผ่านมา', ref:'Follow-up'},
+        {id:'hr-7.2a', text:'มีหลักฐานการสรรหาพนักงานตามคุณสมบัติที่กำหนด', ref:'§ 7.2'},
+        {id:'hr-7.2b', text:'มีขั้นตอนและบันทึกการคัดเลือกพนักงานอย่างเป็นระบบ', ref:'§ 7.2'},
+        {id:'hr-7.2c', text:'มีแผนการฝึกอบรมและหลักฐานการเข้ารับการฝึกอบรมของพนักงาน', ref:'§ 7.2'},
+        {id:'hr-7.3', text:'พนักงานรับทราบนโยบายคุณภาพและวัตถุประสงค์คุณภาพขององค์กร', ref:'§ 7.3'},
+      ]},
+      { id:'hr-c5', title:'บทบาทและหน้าที่', ref:'§ 5.3', items:[
+        {id:'hr-5.3', text:'มีการกำหนดบทบาท หน้าที่ และอำนาจ (JD) อย่างชัดเจนและเป็นปัจจุบัน', ref:'§ 5.3'},
+      ]},
+    ]
+  },
+  {
+    id: 'eng', label: '⚙️ วิศวกรรม',
+    schedule: '25, 29 มิ.ย. 2569 | 13:00–16:00',
+    auditor: 'ปกรณ์ / ธนภัทร / ณัฐภูมิ',
+    auditee: 'ปกรณ์ ธรรมโม / ธนภัทร อยู่คง / ณัฐภูมิ ทองเกิด',
+    clauses: [
+      { id:'eng-c8s', title:'ทีม Service — การดำเนินงาน', ref:'§ 8.5', items:[
+        {id:'eng-prev', text:'ติดตามการแก้ไขจากการตรวจสอบครั้งที่ผ่านมา', ref:'Follow-up'},
+        {id:'eng-sow', text:'ขั้นตอนการเขียน SOW (Scope of Work) ของทีม Service ครบถ้วนและถูกต้อง', ref:'§ 8.5'},
+        {id:'eng-srpt', text:'Service Report จัดทำครบถ้วน ลงนามและส่งลูกค้าตรงตามกำหนด', ref:'§ 8.5'},
+        {id:'eng-mrpt', text:'มีการจัดทำ Monthly Report ของทีม Service อย่างสม่ำเสมอ', ref:'§ 8.5'},
+        {id:'eng-notif', text:'มีการแจ้งเตือนนัดหมายลูกค้าล่วงหน้าก่อนเข้าดำเนินงาน', ref:'§ 8.5'},
+      ]},
+      { id:'eng-c8p', title:'ทีม Project — การวางแผน', ref:'§ 8.1', items:[
+        {id:'eng-plan', text:'มีการทำแผนงานและต้นทุนของทีม Project และติดตามผลสม่ำเสมอ', ref:'§ 8.1'},
+        {id:'eng-prog', text:'รายงานสรุปความคืบหน้าของโครงการจัดทำและส่งผู้เกี่ยวข้องครบ', ref:'§ 8.1'},
+      ]},
+      { id:'eng-c7', title:'ทรัพยากร — เครื่องมือ', ref:'§ 7.1', items:[
+        {id:'eng-tool', text:'มีทะเบียนเครื่องมือที่เป็นปัจจุบัน และมีหลักฐานการสอบเทียบ (Calibration)', ref:'§ 7.1'},
+      ]},
+    ]
+  },
+  {
+    id: 'admin', label: '🏛️ บริหาร / DC',
+    schedule: '25 มิ.ย. 2569 | 10:00–12:00',
+    auditor: 'ศรินยา / กมลพรรณ',
+    auditee: 'นางสาวนันทพัทธ์ โรจน์รณรงค์ / นางสาวติรสา วรกาญจน์กุล',
+    clauses: [
+      { id:'adm-c5', title:'ภาวะผู้นำ (Leadership)', ref:'§ 5.1–5.2', items:[
+        {id:'adm-prev', text:'ติดตามการแก้ไขจากการตรวจสอบครั้งที่ผ่านมา', ref:'Follow-up'},
+        {id:'adm-kpi', text:'มีการทำ KPI ขององค์กร ครบถ้วนและเป็นปัจจุบัน', ref:'§ 5.1'},
+        {id:'adm-risk', text:'นโยบายการจัดการความเสี่ยงขององค์กรมีการกำหนดและสื่อสารอย่างชัดเจน', ref:'§ 5.2'},
+        {id:'adm-org', text:'Organization Chart และ Job Description (JD) เป็นปัจจุบันและอนุมัติแล้ว', ref:'§ 5.3'},
+      ]},
+      { id:'adm-c7', title:'Documents Control', ref:'§ 7.5', items:[
+        {id:'adm-7.5a', text:'วิธีการจัดการและควบคุมเอกสาร (Document Control Procedure) ได้รับการปฏิบัติตาม', ref:'§ 7.5'},
+        {id:'adm-7.5b', text:'การจัดเก็บเอกสารมีระบบ สามารถสืบค้นได้ และมีการป้องกันสูญหาย', ref:'§ 7.5'},
+        {id:'adm-7.5c', text:'เอกสารที่ล้าสมัยถูกนำออก/ทำเครื่องหมาย เพื่อป้องกันการใช้โดยไม่ตั้งใจ', ref:'§ 7.5'},
+      ]},
+    ]
+  },
+];
+
+const state = {}, obs = {}, resp = {};
+let collapsed = {};
+let activeDept = DEPTS[0].id;
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'findings') renderFindings();
+  if (name === 'history')  renderHistory();
+  if (name === 'report')   renderReport();
+}
+
+// ── Build dept tabs + checklist ──
+function buildChecklist() {
+  // Tabs
+  const tabsEl = document.getElementById('dept-tabs');
+  tabsEl.innerHTML = DEPTS.map(d =>
+    `<div class="dept-tab${d.id===activeDept?' active':''}" onclick="switchDept('${d.id}')">${d.label}</div>`
+  ).join('');
+  renderDept();
+}
+
+function switchDept(id) {
+  activeDept = id;
+  document.querySelectorAll('.dept-tab').forEach((t,i) => t.classList.toggle('active', DEPTS[i].id===id));
+  renderDept();
+  renderExtraList();
+}
+
+function renderDept() {
+  const dept = DEPTS.find(d => d.id === activeDept);
+  const c = document.getElementById('clause-container');
+  c.innerHTML = `
+    <div class="dept-info-hdr">
+      <div>
+        <div class="dept-name">${dept.label}</div>
+        <div class="dept-schedule">📅 ${dept.schedule} &nbsp;|&nbsp; 👤 Auditor: ${dept.auditor}</div>
+        <div class="dept-schedule">🏢 Auditee: ${dept.auditee}</div>
+      </div>
+    </div>` +
+    dept.clauses.map(cl => `
+      <div class="clause-wrap">
+        <div class="clause-hdr" onclick="toggleClause('${cl.id}')">
+          <div class="clause-left">${cl.title}<span class="clause-ref">${cl.ref}</span></div>
+          <div class="clause-right">
+            <span class="clause-prog" id="cprog-${cl.id}">0/${cl.items.length}</span>
+            <span class="chevron open" id="chev-${cl.id}">▾</span>
+          </div>
+        </div>
+        <div class="clause-body" id="cbody-${cl.id}">
+          ${cl.items.map(it => `
+            <div class="audit-item" id="row-${it.id}">
+              <div>
+                <div class="item-text">${it.text}</div>
+                <div class="item-ref">${it.ref}</div>
+                <div class="response-block">
+                  <div class="response-hdr">
+                    <span style="font-size:13px;">💬</span>
+                    <span class="response-hdr-label">คำตอบ Auditee</span>
+                  </div>
+                  <textarea class="response-textarea" id="resp-${it.id}" placeholder="บันทึกคำตอบ / คำชี้แจงของ Auditee…" onchange="resp['${it.id}']=this.value"></textarea>
+                </div>
+                <div class="evidence-block" id="evi-block-${it.id}" style="display:none">
+                  <div class="evidence-hdr" id="evi-hdr-${it.id}">
+                    <span style="font-size:13px;">📎</span>
+                    <span class="evidence-hdr-label" id="evi-lbl-${it.id}">หลักฐาน / บันทึก NC</span>
+                  </div>
+                  <textarea class="evidence-textarea" id="obs-${it.id}" placeholder="ระบุหลักฐานที่พบ เอกสารอ้างอิง และรายละเอียด NC…" onchange="obs['${it.id}']=this.value"></textarea>
+                </div>
+              </div>
+              <div class="rating-group">
+                <button class="rbtn${state[it.id]==='pass'?' pass':''}" onclick="setScore('${it.id}','pass',this)" title="ผ่าน">C</button>
+                <button class="rbtn${state[it.id]==='minor'?' minor':''}" onclick="setScore('${it.id}','minor',this)" title="Minor NC">Mi</button>
+                <button class="rbtn${state[it.id]==='major'?' major':''}" onclick="setScore('${it.id}','major',this)" title="Major NC">Mj</button>
+                <button class="rbtn${state[it.id]==='ofi'?' ofi':''}" onclick="setScore('${it.id}','ofi',this)" title="Observe / OFI">OFI</button>
+                <button class="rbtn${state[it.id]==='na'?' na':''}" onclick="setScore('${it.id}','na',this)" title="ไม่เกี่ยวข้อง">N/A</button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`).join('');
+
+  // Restore saved values
+  dept.clauses.forEach(cl => cl.items.forEach(it => {
+    if (resp[it.id]) {
+      const el = document.getElementById('resp-' + it.id);
+      if (el) el.value = resp[it.id];
+    }
+    if (obs[it.id]) {
+      const el = document.getElementById('obs-' + it.id);
+      if (el) el.value = obs[it.id];
+    }
+    const v = state[it.id];
+    if (v === 'minor' || v === 'major') {
+      const blk = document.getElementById('evi-block-' + it.id);
+      const lbl = document.getElementById('evi-lbl-' + it.id);
+      const hdr = document.getElementById('evi-hdr-' + it.id);
+      if (blk) blk.style.display = 'block';
+      if (lbl && hdr) {
+        lbl.textContent = v === 'major' ? 'หลักฐาน / บันทึก Major NC' : 'หลักฐาน / บันทึก Minor NC';
+        lbl.className = 'evidence-hdr-label ' + v;
+        hdr.style.background = v === 'major' ? 'var(--major-bg)' : 'var(--minor-bg)';
+      }
+    }
+  }));
+  updateMetrics();
+}
+
+function toggleClause(id) {
+  collapsed[id] = !collapsed[id];
+  document.getElementById('cbody-' + id).classList.toggle('hidden', !!collapsed[id]);
+  document.getElementById('chev-' + id).classList.toggle('open', !collapsed[id]);
+}
+
+function setScore(itemId, type, btn) {
+  if (state[itemId] === type) { state[itemId] = null; btn.className = 'rbtn'; }
+  else {
+    state[itemId] = type;
+    document.getElementById('row-' + itemId).querySelectorAll('.rbtn').forEach(b => b.className = 'rbtn');
+    btn.className = 'rbtn ' + type;
+  }
+  const blk = document.getElementById('evi-block-' + itemId);
+  const lbl = document.getElementById('evi-lbl-' + itemId);
+  const hdr = document.getElementById('evi-hdr-' + itemId);
+  const show = (state[itemId]==='minor'||state[itemId]==='major'||state[itemId]==='ofi');
+  if (blk) blk.style.display = show ? 'block' : 'none';
+  if (show && lbl && hdr) {
+    const v = state[itemId];
+    const cfg = {
+      major: { text:'หลักฐาน / บันทึก Major NC', cls:'major', bg:'var(--major-bg)' },
+      minor: { text:'หลักฐาน / บันทึก Minor NC', cls:'minor', bg:'var(--minor-bg)' },
+      ofi:   { text:'บันทึก OFI / ข้อสังเกต (ติดตามรอบหน้า)', cls:'ofi', bg:'#EDE8FA' },
+    }[v];
+    lbl.textContent = cfg.text; lbl.className = 'evidence-hdr-label ' + cfg.cls;
+    hdr.style.background = cfg.bg;
+  }
+  updateMetrics(); updateFindingsBadge();
+}
+
+function updateMetrics() {
+  let total=0, pass=0, minor=0, major=0, ofi=0, answered=0;
+  DEPTS.forEach(dept => {
+    dept.clauses.forEach(cl => {
+      cl.items.forEach(it => {
+        total++;
+        const v = state[it.id];
+        if (v) { answered++;
+          if(v==='pass')pass++; else if(v==='minor')minor++;
+          else if(v==='major')major++; else if(v==='ofi')ofi++;
+        }
+      });
+      const p = document.getElementById('cprog-' + cl.id);
+      if (p) { const d=cl.items.filter(i=>state[i.id]).length; p.textContent=d+'/'+cl.items.length; }
+    });
+  });
+  document.getElementById('st-total').textContent  = total;
+  document.getElementById('st-pass').textContent   = pass;
+  document.getElementById('st-minor').textContent  = minor;
+  document.getElementById('st-major').textContent  = major;
+  document.getElementById('st-ofi').textContent    = ofi;
+  const pct = total>0 ? Math.round(answered/total*100) : 0;
+  document.getElementById('pct-label').textContent = pct + '%';
+  document.getElementById('main-prog').style.width = pct + '%';
+}
+
+function updateFindingsBadge() {
+  const count = Object.values(state).filter(v=>v==='minor'||v==='major'||v==='ofi').length;
+  const b = document.getElementById('findings-badge');
+  b.textContent = count; b.classList.toggle('show', count > 0);
+}
+
+// ── Extra / Ad-hoc questions ──
+const extraQuestions = {}; // { deptId: [{id, text, ref}] }
+
+function addExtraQuestion() {
+  const text = document.getElementById('aq-text').value.trim();
+  const ref  = document.getElementById('aq-ref').value.trim() || 'Ad-hoc';
+  if (!text) { alert('กรุณากรอกคำถาม'); return; }
+  if (!extraQuestions[activeDept]) extraQuestions[activeDept] = [];
+  const id = 'aq-' + Date.now();
+  extraQuestions[activeDept].push({ id, text, ref });
+  document.getElementById('aq-text').value = '';
+  document.getElementById('aq-ref').value  = '';
+  renderExtraList();
+}
+
+function renderExtraList() {
+  const list = document.getElementById('extra-questions-list');
+  const qs = extraQuestions[activeDept] || [];
+  if (!qs.length) { list.innerHTML = ''; return; }
+  list.innerHTML = qs.map((q,i) => `
+    <div class="extra-item" id="erow-${q.id}">
+      <div style="flex:1">
+        <span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--navy);margin-right:6px">${q.ref}</span>${q.text}
+        <div style="margin-top:6px">
+          <textarea style="width:100%;padding:5px 8px;border:1px solid var(--border-mid);border-radius:5px;font-size:12px;font-family:'Sarabun',sans-serif;min-height:44px;resize:vertical;background:var(--surface);color:var(--text)" placeholder="คำตอบ Auditee…" onchange="resp['${q.id}']=this.value">${resp[q.id]||''}</textarea>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        <div class="rating-group">
+          <button class="rbtn${state[q.id]==='pass'?' pass':''}" onclick="setScore('${q.id}','pass',this)">C</button>
+          <button class="rbtn${state[q.id]==='minor'?' minor':''}" onclick="setScore('${q.id}','minor',this)">Mi</button>
+          <button class="rbtn${state[q.id]==='major'?' major':''}" onclick="setScore('${q.id}','major',this)">Mj</button>
+          <button class="rbtn${state[q.id]==='ofi'?' ofi':''}" onclick="setScore('${q.id}','ofi',this)">OFI</button>
+        </div>
+        <button class="extra-del" onclick="delExtraQuestion('${q.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function delExtraQuestion(id) {
+  if (!extraQuestions[activeDept]) return;
+  extraQuestions[activeDept] = extraQuestions[activeDept].filter(q=>q.id!==id);
+  delete state[id]; delete resp[id]; delete obs[id];
+  renderExtraList();
+}
+
+function renderFindings() {
+  const findings = [];
+  DEPTS.forEach(dept => dept.clauses.forEach(cl => cl.items.forEach(it => {
+    const v = state[it.id];
+    if (v==='minor'||v==='major') findings.push({type:v, item:it, note:obs[it.id]||''});
+  })));
+
+  let total=0,pass=0,minor=0,major=0;
+  DEPTS.forEach(dept => dept.clauses.forEach(cl => cl.items.forEach(it => {
+    const v = state[it.id];
+    if(v&&v!=='na'){total++;if(v==='pass')pass++;else if(v==='minor')minor++;else if(v==='major')major++;}
+  })));
+
+  const score = total>0 ? Math.max(0, Math.round((pass/total*100)-(major*5))) : null;
+  const num = document.getElementById('score-num');
+  const circle = document.getElementById('score-circle');
+  if (score !== null) {
+    num.textContent = score;
+    const col = score>=80?'var(--green)':score>=60?'#9A6900':'var(--major-bdr)';
+    num.style.color = col; circle.style.borderColor = col;
+    const pP=total>0?Math.round(pass/total*100):0, pMi=total>0?Math.round(minor/total*100):0, pMj=total>0?Math.round(major/total*100):0;
+    document.getElementById('score-detail').innerHTML = `
+      <div class="mini-bar"><div class="mini-bar-meta"><span>ผ่าน (Conforming)</span><span style="font-weight:600;color:var(--green)">${pP}%</span></div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pP}%;background:var(--green)"></div></div></div>
+      <div class="mini-bar"><div class="mini-bar-meta"><span>Minor NC</span><span style="font-weight:600;color:#9A6900">${pMi}%</span></div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pMi}%;background:#D4A017"></div></div></div>
+      <div class="mini-bar"><div class="mini-bar-meta"><span>Major NC</span><span style="font-weight:600;color:var(--major-text)">${pMj}%</span></div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pMj}%;background:var(--major-bdr)"></div></div></div>
+      <div style="font-size:11px;color:var(--text-3);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">สูตร: (% ผ่าน) − (จำนวน Major NC × 5 คะแนน)</div>`;
+  } else {
+    num.textContent='—'; num.style.color='var(--navy)'; circle.style.borderColor='var(--border)';
+    document.getElementById('score-detail').innerHTML='<p style="color:var(--text-3);font-size:13px">กรอก Checklist ให้ครบเพื่อดูคะแนน</p>';
+  }
+
+  const body = document.getElementById('findings-body');
+  const cb = document.getElementById('findings-count-badge');
+  if (!findings.length) {
+    body.innerHTML='<p style="color:var(--text-3);font-size:13px">✅ ไม่พบ nonconformity ยอดเยี่ยม!</p>';
+    cb.style.display='none'; return;
+  }
+  cb.textContent = findings.length + ' รายการ';
+  cb.style.background = findings.some(f=>f.type==='major') ? 'var(--major-bg)' : 'var(--minor-bg)';
+  cb.style.color = findings.some(f=>f.type==='major') ? 'var(--major-text)' : 'var(--minor-text)';
+  cb.style.display='';
+  body.innerHTML = findings.map(f => `
+    <div class="finding-card ${f.type}-nc">
+      <div class="finding-hdr">
+        <span class="finding-type ${f.type}">${f.type==='major'?'Major NC':'Minor NC'}</span>
+        <span class="finding-clause">${f.item.ref}</span>
+      </div>
+      <div class="finding-text">${f.item.text}</div>
+      ${resp[f.item.id] ? `<div class="finding-obs" style="border-color:var(--navy-light);background:var(--navy-light);border-radius:5px;padding:7px 10px;margin-top:6px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);display:block;margin-bottom:3px">💬 คำตอบ Auditee</span>${resp[f.item.id]}</div>` : ''}
+      ${f.note ? `<div class="finding-obs"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:${f.type==='major'?'var(--major-text)':'var(--minor-text)'};display:block;margin-bottom:3px">📎 หลักฐาน / บันทึก</span>${f.note}</div>` : ''}
+    </div>`).join('');
+}
+
+function startChecklist() {
+  const no = document.getElementById('f-no').value;
+  const month = document.getElementById('f-month').value;
+  document.getElementById('current-badge').textContent = no + ' · ' + month;
+  showPage('checklist', document.querySelectorAll('.nav-item')[1]);
+}
+
+function saveAudit() {
+  const no = document.getElementById('f-no').value||'Unnamed';
+  const month = document.getElementById('f-month').value||'—';
+  const dept = document.getElementById('f-dept').value||'—';
+  const auditor = document.getElementById('f-auditor').value||'—';
+  let total=0,pass=0,minor=0,major=0;
+  DEPTS.forEach(d => d.clauses.forEach(cl => cl.items.forEach(it => {
+    const v=state[it.id]; if(v&&v!=='na'){total++;if(v==='pass')pass++;else if(v==='minor')minor++;else if(v==='major')major++;}
+  })));
+  const score = total>0?Math.max(0,Math.round((pass/total*100)-(major*5))):0;
+  const rec = {no,month,dept,auditor,score,pass,minor,major,saved:new Date().toLocaleDateString('th-TH')};
+  const h = JSON.parse(localStorage.getItem('mce-audits')||'[]');
+  h.unshift(rec); localStorage.setItem('mce-audits', JSON.stringify(h.slice(0,24)));
+  alert('✅ บันทึก Audit เรียบร้อย: ' + no);
+}
+
+function renderHistory() {
+  const h = JSON.parse(localStorage.getItem('mce-audits')||'[]');
+  const body = document.getElementById('history-body');
+  if (!h.length) { body.innerHTML='<p style="color:var(--text-3);font-size:13px">ยังไม่มีบันทึก</p>'; return; }
+  body.innerHTML = h.map(r => `
+    <div class="history-row">
+      <div><div class="history-no">${r.no} — ${r.dept}</div><div class="history-meta">${r.month} · Auditor: ${r.auditor} · บันทึก: ${r.saved}</div></div>
+      <div><div class="history-score" style="color:${r.score>=80?'var(--green)':r.score>=60?'#9A6900':'var(--major-bdr)'}">${r.score}</div><div class="history-chips">C:${r.pass} &nbsp; Mi:${r.minor} &nbsp; Mj:${r.major}</div></div>
+    </div>`).join('');
+}
+
+function clearHistory() {
+  if (confirm('ลบประวัติ Audit ทั้งหมดใช่ไหม?')) { localStorage.removeItem('mce-audits'); renderHistory(); }
+}
+
+// ── helpers ──
+const CHIP_LABEL = { pass:'ผ่าน', minor:'Minor NC', major:'Major NC', ofi:'OFI', na:'N/A' };
+const CHIP_CLS   = { pass:'pass', minor:'minor', major:'major', ofi:'ofi', na:'' };
+
+function deptScore(items) {
+  let pass=0,minor=0,major=0,ofi=0,na=0,blank=0;
+  items.forEach(it=>{
+    const v=state[it.id];
+    if(!v){blank++;return;}
+    if(v==='pass')pass++; else if(v==='minor')minor++;
+    else if(v==='major')major++; else if(v==='ofi')ofi++; else if(v==='na')na++;
+  });
+  const scored=pass+minor+major+ofi;
+  const score=scored>0?Math.max(0,Math.round((pass/scored*100)-(major*5))):null;
+  return {pass,minor,major,ofi,na,blank,scored,score};
+}
+
+function conclusionText(s) {
+  if(s===null) return {cls:'pass', text:'ยังไม่มีข้อมูล'};
+  if(s.major>0) return {cls:'major', text:`⛔ Major NC ${s.major} ข้อ — ต้องแก้ไขก่อน recertification`};
+  if(s.minor>0) return {cls:'minor', text:`⚠️ Minor NC ${s.minor} ข้อ — ต้องแก้ไขภายในกำหนด`};
+  if(s.ofi>0)   return {cls:'pass',  text:`✅ ผ่าน — มี OFI ${s.ofi} ข้อ ควรติดตามรอบหน้า`};
+  if(s.scored>0) return {cls:'pass', text:'✅ ผ่านทุกข้อ — ไม่พบ Nonconformity'};
+  return {cls:'pass', text:'ยังไม่มีข้อมูล'};
+}
+
+let activeReportDept = 'all';
+
+function renderReport() {
+  document.getElementById('ri-no').textContent      = document.getElementById('f-no').value||'—';
+  document.getElementById('ri-date').textContent    = document.getElementById('f-date').value||'—';
+  document.getElementById('ri-std').textContent     = document.getElementById('f-standard').value||'—';
+  document.getElementById('ri-auditor').textContent = document.getElementById('f-auditor').value||'—';
+  document.getElementById('ri-scope').textContent   = document.getElementById('f-scope').value||'—';
+
+  const tabsEl = document.getElementById('report-dept-tabs');
+  tabsEl.innerHTML = `<div class="dept-tab${activeReportDept==='all'?' active':''}" onclick="switchReportDept('all')" style="font-weight:600">🏛️ ทั้งหมด</div>` +
+    DEPTS.map(d=>{
+      const items=[]; d.clauses.forEach(cl=>cl.items.forEach(it=>items.push(it))); (extraQuestions[d.id]||[]).forEach(q=>items.push(q));
+      const s=deptScore(items);
+      const col=s.score===null?'var(--text-3)':s.score>=80?'var(--green)':s.score>=60?'#9A6900':'var(--major-bdr)';
+      const answered=items.filter(it=>state[it.id]).length;
+      return `<div class="dept-tab${activeReportDept===d.id?' active':''}" onclick="switchReportDept('${d.id}')" style="display:flex;align-items:center;gap:5px">${d.label}${answered>0?`<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;color:${col}">${s.score!==null?s.score:'?'}</span>`:''}</div>`;
+    }).join('');
+
+  document.getElementById('rpt-overall-section').style.display = activeReportDept==='all' ? '' : 'none';
+  if (activeReportDept === 'all') { renderReportAll(); }
+  else { renderReportSingle(activeReportDept); }
+}
+
+function switchReportDept(id) { activeReportDept=id; renderReport(); }
+
+function renderReportAll() {
+  let gPass=0,gMinor=0,gMajor=0,gOfi=0;
+  DEPTS.forEach(dept=>{
+    const items=[]; dept.clauses.forEach(cl=>cl.items.forEach(it=>items.push(it))); (extraQuestions[dept.id]||[]).forEach(q=>items.push(q));
+    const s=deptScore(items); gPass+=s.pass; gMinor+=s.minor; gMajor+=s.major; gOfi+=s.ofi;
+  });
+  const gScored=gPass+gMinor+gMajor+gOfi;
+  const gScore=gScored>0?Math.max(0,Math.round((gPass/gScored*100)-(gMajor*5))):null;
+  const gConc=conclusionText(gScored>0?{major:gMajor,minor:gMinor,ofi:gOfi,scored:gScored}:null);
+  document.getElementById('report-conclusion').className='conclusion-box '+gConc.cls;
+  document.getElementById('report-conclusion').textContent=gConc.text;
+  document.getElementById('rp-pass').textContent=gPass;
+  document.getElementById('rp-minor').textContent=gMinor;
+  document.getElementById('rp-major').textContent=gMajor;
+  document.getElementById('rp-ofi').textContent=gOfi;
+  document.getElementById('rp-score').textContent=gScore!==null?gScore:'—';
+
+  document.getElementById('rpt-dept-scorecards').innerHTML = DEPTS.map(dept=>{
+    const items=[]; dept.clauses.forEach(cl=>cl.items.forEach(it=>items.push(it))); (extraQuestions[dept.id]||[]).forEach(q=>items.push(q));
+    const s=deptScore(items);
+    const answered=items.filter(it=>state[it.id]).length;
+    const col=s.score===null?'var(--text-3)':s.score>=80?'var(--green)':s.score>=60?'#9A6900':'var(--major-bdr)';
+    const bdr=s.score===null?'var(--border)':s.score>=80?'var(--green)':s.score>=60?'#D4A017':'var(--major-bdr)';
+    const conc=conclusionText(s.scored>0?s:null);
+    return `<div onclick="switchReportDept('${dept.id}')" title="คลิกดูรายละเอียด" style="cursor:pointer;border:2px solid ${bdr};border-radius:var(--radius);padding:10px 12px;transition:box-shadow .15s" onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.13)'" onmouseout="this.style.boxShadow=''">
+      <div style="font-size:12.5px;font-weight:600;margin-bottom:5px">${dept.label}</div>
+      <div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:${col};line-height:1">${s.score!==null?s.score:'—'}</div>
+      <div style="font-size:10px;color:var(--text-3);margin-top:2px">/ 100 | ${answered}/${items.length} ข้อ</div>
+      <div style="margin-top:6px;display:flex;gap:3px;flex-wrap:wrap">
+        ${s.major>0?`<span style="background:var(--major-bg);color:var(--major-text);padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700">Mj:${s.major}</span>`:''}
+        ${s.minor>0?`<span style="background:var(--minor-bg);color:var(--minor-text);padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700">Mi:${s.minor}</span>`:''}
+        ${s.ofi>0?`<span style="background:#EDE8FA;color:#4B2E9E;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700">OFI:${s.ofi}</span>`:''}
+        ${s.pass>0?`<span style="background:var(--pass-bg);color:var(--pass-text);padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700">C:${s.pass}</span>`:''}
+      </div>
+      <div style="font-size:10px;margin-top:5px;color:${conc.cls==='major'?'var(--major-text)':conc.cls==='minor'?'var(--minor-text)':'var(--green)'}">${conc.text.substring(0,36)}${conc.text.length>36?'…':''}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('rpt-detail-title').textContent='🏢 ผลการตรวจแยกรายแผนก';
+  document.getElementById('rpt-cap-title').textContent='✏️ แผนการแก้ไข (CAP) แยกรายแผนก';
+  renderDeptBlocks(DEPTS.map(d=>d.id));
+}
+
+function renderReportSingle(deptId) {
+  const dept=DEPTS.find(d=>d.id===deptId);
+  document.getElementById('rpt-detail-title').textContent=`🏢 ผลการตรวจ — ${dept.label}`;
+  document.getElementById('rpt-cap-title').textContent=`✏️ แผนการแก้ไข (CAP) — ${dept.label}`;
+  renderDeptBlocks([deptId]);
+}
+
+function renderDeptBlocks(deptIds) {
+  let fullHTML='', capHTML='', hasAnyData=false, hasAnyCap=false;
+  deptIds.forEach(deptId=>{
+    const dept=DEPTS.find(d=>d.id===deptId);
+    const items=[]; dept.clauses.forEach(cl=>cl.items.forEach(it=>items.push({...it,clause:cl.title}))); (extraQuestions[dept.id]||[]).forEach(q=>items.push({...q,clause:'คำถามเพิ่มเติม'}));
+    const answered=items.filter(it=>state[it.id]);
+    if(!answered.length) return;
+    hasAnyData=true;
+    const s=deptScore(items);
+    const conc=conclusionText(s.scored>0?s:null);
+    const scoreColor=s.score===null?'var(--text-3)':s.score>=80?'var(--green)':s.score>=60?'#9A6900':'var(--major-bdr)';
+    fullHTML+=`<div style="margin-bottom:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;padding:10px 16px;border-radius:var(--radius) var(--radius) 0 0">
+        <div><div style="font-size:14px;font-weight:700">${dept.label}</div><div style="font-size:11px;opacity:.7;margin-top:2px">📅 ${dept.schedule} | 🏢 ${dept.auditee}</div></div>
+        <div style="text-align:right"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:${scoreColor};background:rgba(255,255,255,.12);border-radius:6px;padding:2px 14px;line-height:1.3">${s.score!==null?s.score:'—'}</div><div style="font-size:10px;opacity:.6">คะแนน / 100</div></div>
+      </div>
+      <div style="display:flex;gap:10px;padding:8px 16px;background:var(--surface2);border-left:1px solid var(--border);border-right:1px solid var(--border);flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--green);font-weight:600">✅ ผ่าน: ${s.pass}</span><span style="color:var(--border-mid)">|</span>
+        <span style="font-size:12px;color:#9A6900;font-weight:600">⚠️ Minor: ${s.minor}</span><span style="color:var(--border-mid)">|</span>
+        <span style="font-size:12px;color:var(--major-text);font-weight:600">⛔ Major: ${s.major}</span><span style="color:var(--border-mid)">|</span>
+        <span style="font-size:12px;color:#4B2E9E;font-weight:600">🔵 OFI: ${s.ofi}</span>
+        ${s.blank>0?`<span style="color:var(--border-mid)">|</span><span style="font-size:12px;color:var(--text-3)">ยังไม่ตรวจ: ${s.blank}</span>`:''}
+      </div>
+      <div style="padding:6px 16px 10px;background:var(--surface2);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius)">
+        <div class="conclusion-box ${conc.cls}" style="margin:0;padding:7px 12px;font-size:13px">${conc.text}</div>
+      </div>
+      <table class="report-table" style="margin-top:6px;border-radius:var(--radius);overflow:hidden">
+        <thead><tr><th style="width:9%">อ้างอิง</th><th style="width:28%">หัวข้อตรวจ</th><th style="width:9%;text-align:center">ผล</th><th style="width:27%">💬 คำตอบ Auditee</th><th>📎 หลักฐาน</th></tr></thead>
+        <tbody>${answered.map(it=>`<tr>
+          <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-3)">${it.ref}</td>
+          <td style="font-size:13px">${it.text}<div style="font-size:10px;color:var(--text-3);margin-top:2px">${it.clause}</div></td>
+          <td style="text-align:center"><span class="nc-chip ${CHIP_CLS[state[it.id]]||''}">${CHIP_LABEL[state[it.id]]||state[it.id]}</span></td>
+          <td style="font-size:12.5px;color:var(--text-2)">${resp[it.id]||'<span style="color:var(--text-3);font-style:italic">—</span>'}</td>
+          <td style="font-size:12px;color:var(--text-2)">${obs[it.id]||'<span style="color:var(--text-3);font-style:italic">—</span>'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+    const capItems=items.filter(it=>state[it.id]==='minor'||state[it.id]==='major'||state[it.id]==='ofi');
+    if(capItems.length){ hasAnyCap=true;
+      capHTML+=`<div style="margin-bottom:20px">
+        <div style="background:var(--navy);color:#fff;padding:8px 16px;border-radius:var(--radius) var(--radius) 0 0;font-size:13px;font-weight:700">${dept.label}</div>
+        <table class="report-table" style="border-radius:0 0 var(--radius) var(--radius);overflow:hidden">
+          <thead><tr><th style="width:8%">ประเภท</th><th style="width:9%">อ้างอิง</th><th style="width:22%">รายการ</th><th style="width:19%">หลักฐาน</th><th>แผนแก้ไข & ผู้รับผิดชอบ</th><th style="width:11%">กำหนดเสร็จ</th></tr></thead>
+          <tbody>${capItems.map(it=>`<tr>
+            <td><span class="nc-chip ${state[it.id]}">${{major:'Major',minor:'Minor',ofi:'OFI'}[state[it.id]]}</span></td>
+            <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-3)">${it.ref}</td>
+            <td style="font-size:12.5px">${it.text}</td>
+            <td style="font-size:12px;color:var(--text-2)">${obs[it.id]||'<span style="color:var(--text-3);font-style:italic">—</span>'}</td>
+            <td><input class="cap-input" id="cap-${it.id}" value="${(window._cap&&window._cap[it.id])||''}" placeholder="ระบุวิธีแก้ไข / ผู้รับผิดชอบ…" onchange="if(!window._cap)window._cap={};window._cap['${it.id}']=this.value"></td>
+            <td><input type="date" class="cap-input" id="capd-${it.id}" value="${(window._capd&&window._capd[it.id])||''}" onchange="if(!window._capd)window._capd={};window._capd['${it.id}']=this.value"></td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+    }
+  });
+  document.getElementById('report-full-table').innerHTML=hasAnyData?fullHTML:'<p style="padding-top:16px;color:var(--text-3);font-size:13px">ยังไม่มีข้อมูล — กรอก Checklist ก่อน</p>';
+  document.getElementById('report-cap-table').innerHTML=hasAnyCap?capHTML:'<p style="color:var(--text-3);font-size:13px">✅ ไม่มี NC หรือ OFI ที่ต้องแก้ไข</p>';
+}
+
+buildChecklist();
+
+// ── Document Links ──
+let docLinks = JSON.parse(localStorage.getItem('mce-doc-links') || '[]');
+
+function saveDocLinks() {
+  localStorage.setItem('mce-doc-links', JSON.stringify(docLinks));
+}
+
+function getFileIcon(url) {
+  if (!url) return '📄';
+  const u = url.toLowerCase();
+  if (u.endsWith('.pdf')) return '📕';
+  if (u.endsWith('.xlsx') || u.endsWith('.xls')) return '📗';
+  if (u.endsWith('.docx') || u.endsWith('.doc')) return '📘';
+  if (u.endsWith('.pptx') || u.endsWith('.ppt')) return '📙';
+  if (u.startsWith('http')) return '🔗';
+  return '📄';
+}
+
+function renderDocLinks() {
+  const el = document.getElementById('doc-links-list');
+  if (!el) return;
+  if (!docLinks.length) {
+    el.innerHTML = '<p class="no-docs">ยังไม่มีเอกสารอ้างอิง — กด "+ เพิ่ม" เพื่อใส่ link</p>';
+    return;
+  }
+  el.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+    docLinks.map((d, i) => `
+      <div class="doc-link-item">
+        <span class="doc-link-icon">${getFileIcon(d.url)}</span>
+        <div class="doc-link-label" title="${d.url}">${d.label}<small>${d.url.length > 50 ? d.url.substring(0,50)+'…' : d.url}</small></div>
+        <a class="doc-link-open" href="${d.url.startsWith('http') ? d.url : '#'}" ${d.url.startsWith('http') ? 'target="_blank"' : ''} onclick="${!d.url.startsWith('http') ? 'copyToClipboard(\'' + d.url.replace(/'/g,"\'") + '\'); return false;' : ''}">เปิด</a>
+        <button class="doc-link-del" onclick="delDocLink(${i})" title="ลบ">✕</button>
+      </div>`).join('') +
+    '</div>';
+}
+
+function addDocLink() {
+  const label = document.getElementById('new-doc-label').value.trim();
+  const url   = document.getElementById('new-doc-url').value.trim();
+  if (!label || !url) { alert('กรุณากรอกชื่อเอกสารและ URL/Path ให้ครบ'); return; }
+  docLinks.push({ label, url });
+  saveDocLinks();
+  renderDocLinks();
+  document.getElementById('new-doc-label').value = '';
+  document.getElementById('new-doc-url').value = '';
+}
+
+function delDocLink(i) {
+  docLinks.splice(i, 1);
+  saveDocLinks();
+  renderDocLinks();
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => alert('คัดลอก path แล้ว: ' + text)).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    alert('คัดลอก path แล้ว: ' + text);
+  });
+}
+
+renderDocLinks();
+
+</script>
+</body>
+</html>
